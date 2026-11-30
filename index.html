@@ -147,6 +147,38 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom, 0px) + 24px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:14px;font-weight:600;z-index:40;max-width:calc(100% - 32px);text-align:center}
 .celebrate{text-align:center;display:flex;flex-direction:column;gap:6px;padding:28px 8px}
 .celebrate h3{font-family:var(--display);font-size:36px;margin:0;color:var(--coral)}
+
+/* Pestañas y gym */
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--cell0);border-radius:14px;padding:4px;gap:4px}
+.tab{border:0;background:transparent;border-radius:11px;padding:10px;font-weight:700;font-size:14px;color:var(--muted)}
+.tab[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.week-row{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.wd{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border-radius:12px;background:var(--surface);border:1px solid var(--line);min-width:0}
+.wd b{font-size:11px;letter-spacing:.08em;color:var(--muted)}
+.wd span{font-size:10.5px;line-height:1.2;text-align:center;color:var(--ink);font-weight:600;overflow-wrap:anywhere}
+.wd.gym{background:var(--coral-soft);border-color:transparent}
+.wd.today{outline:1.5px solid var(--gold)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:8px 14px;font-weight:600;font-size:13.5px}
+.chip[aria-selected="true"]{background:var(--coral);border-color:var(--coral);color:#fff}
+.g-sub{margin:0;color:var(--muted);font-size:14px}
+.glist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.gcard{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.gcard.done{border-color:var(--coral)}
+.gtop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.gname{font-weight:700;font-size:15.5px}
+.gmeta{font-size:13px;color:var(--muted)}
+.gcue{font-size:13.5px;margin:0}
+.grow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.kg{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.kg input{width:70px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:15px;text-align:center}
+.sets{display:flex;gap:6px;margin-left:auto}
+.setb{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--rose);background:transparent;font-weight:700;font-size:13px;color:var(--rose);padding:0}
+.setb.on{background:var(--coral);border-color:var(--coral);color:#fff}
+.glink{white-space:nowrap;font-size:13px;color:var(--coral);font-weight:600;text-decoration:none}
+.restbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--bg);padding-top:12px;padding-bottom:calc(env(safe-area-inset-bottom, 0px) + 12px);padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+.restbar b{font-family:var(--display);font-size:30px;font-weight:600;margin-right:auto;font-variant-numeric:lining-nums tabular-nums}
+.restbar button{border:1px solid currentColor;background:transparent;color:inherit;border-radius:99px;padding:8px 12px;font-weight:700;font-size:13px}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 </style>
 </head>
@@ -160,6 +192,11 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
     <p class="quote" id="quote">Tu cuerpo agradece cada minuto que le dedicas.</p>
   </header>
 
+  <nav class="tabs" role="tablist" aria-label="Secciones">
+    <button class="tab" role="tab" id="tab-am" aria-selected="true">Mañana</button>
+    <button class="tab" role="tab" id="tab-gym" aria-selected="false">Gym</button>
+  </nav>
+  <div id="view-am" style="display:flex;flex-direction:column;gap:22px">
   <section class="streak" aria-label="Racha">
     <div class="stats">
       <div class="stat"><b class="num" id="st-cur">0</b><span>días de racha</span></div>
@@ -178,6 +215,18 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
   </section>
 
   <p class="foot">Toca un ejercicio para ver el video y usar su temporizador.<br>Tu racha se guarda en este dispositivo.</p>
+  </div>
+
+  <div id="view-gym" hidden style="display:flex;flex-direction:column;gap:20px">
+    <section class="week" aria-label="Tu semana"><div class="week-row" id="week"></div></section>
+    <div class="chips" id="sess-chips" role="tablist" aria-label="Sesión"></div>
+    <section style="display:flex;flex-direction:column;gap:6px">
+      <div class="sec-head"><h2 id="g-title">Glúteo A</h2><span class="progress-text num" id="g-prog"></span></div>
+      <p class="g-sub" id="g-sub"></p>
+    </section>
+    <ol class="glist" id="glist"></ol>
+    <p class="foot" id="g-foot"></p>
+  </div>
 </div>
 
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="p-title">
@@ -214,6 +263,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
     </div>
   </div>
 </div>
+<div class="restbar" id="restbar" hidden><span>Descanso</span><b class="num" id="rest-time">1:30</b><button id="rest-plus">+15 s</button><button id="rest-stop">Listo</button></div>
 <div class="toast" id="toast" hidden></div>
 
 <script>
@@ -488,9 +538,104 @@ $('p-done').onclick = () => { const d = doneToday().has(EX[cur].id); setDone(EX[
 $('g-prev').onclick = () => { if(cur > 0){ cur--; loadEx(); } };
 $('g-next').onclick = () => { if(cur < EX.length-1){ cur++; loadEx(); } else { closePlayer(); } };
 document.addEventListener('keydown', e => { if(e.key === 'Escape' && !$('sheet').hidden) closePlayer(); });
-document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible'){ header(); renderAll(); if(running) lockScreen(); } });
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible'){ header(); renderAll(); if(!$('view-gym').hidden) renderGym(); if(running) lockScreen(); } });
+
+/* ---------- Gym ---------- */
+const WEEK = [
+  {d:'L', t:'Pilates'}, {d:'M', t:'Glúteo A', g:'A'}, {d:'X', t:'Pilates'}, {d:'J', t:'Pole'},
+  {d:'V', t:'Libre'}, {d:'S', t:'Glúteo B', g:'B'}, {d:'D', t:'Espalda', g:'E'}
+];
+const G = (id,n,sets,reps,rest,cue,q) => ({id,n,sets,reps,rest,cue,q});
+const SESS = {
+  A:{name:'Glúteo A', day:'Martes', sub:'Pesado y en rango completo. Unos 55 min.', ex:[
+    G('ht','Hip thrust con barra',4,'8–12',120,'Pausa de 1 s arriba, mentón metido y costillas abajo.','barbell hip thrust form'),
+    G('sq','Sentadilla profunda (goblet o barra)',3,'8–10',120,'Baja todo lo que puedas con la espalda neutra: más profundidad, más glúteo.','deep goblet squat form'),
+    G('rdl','Peso muerto rumano',3,'10',120,'Cadera hacia atrás, rodillas suaves, barra pegada a las piernas.','romanian deadlift form women'),
+    G('abd','Abducción de cadera en máquina',3,'15–20',60,'Inclínate un poco al frente y controla la vuelta.','hip abduction machine glute medius'),
+    G('row1','Remo con mancuerna a una mano',2,'10–12 por lado',60,'Extra para entrenar la espalda dos veces por semana.','one arm dumbbell row form'),
+  ]},
+  B:{name:'Glúteo B', day:'Sábado', sub:'Una pierna a la vez y glúteo medio. Unos 50 min.', ex:[
+    G('bss','Sentadilla búlgara',3,'8–10 por lado',90,'Torso un poco inclinado al frente para cargar más el glúteo.','bulgarian split squat glute focus'),
+    G('ht1','Hip thrust a una pierna',3,'10–12 por lado',60,'Empuja con el talón; la cadera no se cae hacia un lado.','single leg hip thrust form'),
+    G('hyp','Hiperextensión a 45° con foco en glúteo',3,'12–15',60,'Espalda ligeramente redonda; sube empujando con la cadera.','glute focused 45 degree back extension'),
+    G('abd2','Abducción de cadera (máquina o banda)',3,'20',45,'Movimiento controlado, sin rebotar.','banded hip abduction glute medius'),
+    G('fp1','Face pull',2,'15',60,'Hombros atrás y abajo, codos altos.','face pull proper form'),
+  ]},
+  E:{name:'Espalda y postura', day:'Domingo', sub:'Espalda marcada y hombros atrás. Unos 50 min.', ex:[
+    G('lat','Jalón al pecho',4,'8–12',90,'Lleva los codos hacia los bolsillos; no encojas los hombros.','lat pulldown proper form'),
+    G('crow','Remo sentado en polea',3,'10–12',90,'Pecho alto; junta los omóplatos al final.','seated cable row form'),
+    G('row2','Remo con mancuerna a una mano',3,'10 por lado',60,'Tira hacia la cadera, no hacia el hombro.','one arm dumbbell row form'),
+    G('tpr','“T” boca abajo en banco inclinado',3,'12–15',60,'Mancuernas ligeras, pulgares arriba, sin encoger hombros.','prone incline dumbbell reverse fly thumbs up'),
+    G('fp2','Face pull',3,'15',60,'Hombros atrás y abajo, codos altos.','face pull proper form'),
+  ]},
+};
+if(!state.gym) state.gym = {kg:{}, sets:{}};
+let gSel = null, restLeft = 0, restRaf = 0, restLast = 0;
+
+function defaultSession(){
+  const map = {2:'A', 6:'B', 0:'E'}; const d = new Date().getDay();
+  if(map[d]) return map[d];
+  for(let i=1;i<7;i++){ const n=(d+i)%7; if(map[n]) return map[n]; }
+  return 'A';
+}
+function weekStrip(){
+  const el = $('week'); el.innerHTML = ''; const td = (new Date().getDay()+6)%7;
+  WEEK.forEach((w,i) => { const c = document.createElement('div'); c.className = 'wd' + (w.g ? ' gym' : '') + (i===td ? ' today' : '');
+    c.innerHTML = `<b>${w.d}</b><span></span>`; c.querySelector('span').textContent = w.t; el.appendChild(c); });
+}
+function gymSets(){ const k = today(); state.gym.sets[k] = state.gym.sets[k] || {}; return state.gym.sets[k]; }
+function renderGym(){
+  if(!gSel) gSel = defaultSession();
+  weekStrip();
+  const chips = $('sess-chips'); chips.innerHTML = '';
+  Object.entries(SESS).forEach(([k,v]) => { const b = document.createElement('button'); b.className = 'chip'; b.setAttribute('role','tab');
+    b.setAttribute('aria-selected', String(k===gSel)); b.textContent = `${v.day} · ${v.name}`; b.onclick = () => { gSel = k; renderGym(); }; chips.appendChild(b); });
+  const S = SESS[gSel]; $('g-title').textContent = S.name; $('g-sub').textContent = S.sub;
+  const sets = gymSets(); let doneEx = 0;
+  const ol = $('glist'); ol.innerHTML = '';
+  S.ex.forEach(e => {
+    const st = sets[e.id] || []; const n = st.filter(Boolean).length; if(n >= e.sets) doneEx++;
+    const li = document.createElement('li'); li.className = 'gcard' + (n >= e.sets ? ' done' : '');
+    li.innerHTML = `<div class="gtop"><div><div class="gname"></div><div class="gmeta num"></div></div><a class="glink" target="_blank" rel="noopener">Técnica ↗</a></div>
+      <p class="gcue"></p><div class="grow"><label class="kg">Peso <input type="number" inputmode="decimal" min="0" step="0.5" aria-label="Peso en kilos"> kg</label><div class="sets"></div></div>`;
+    li.querySelector('.gname').textContent = e.n;
+    li.querySelector('.gmeta').textContent = `${e.sets} × ${e.reps} · descanso ${e.rest >= 60 ? (e.rest/60).toString().replace('.',',') + ' min' : e.rest + ' s'}`;
+    li.querySelector('.gcue').textContent = e.cue;
+    li.querySelector('.glink').href = `https://www.youtube.com/results?search_query=${encodeURIComponent(e.q)}`;
+    const inp = li.querySelector('input'); inp.id = `kg-${e.id}`; inp.value = state.gym.kg[e.id] ?? '';
+    inp.onchange = () => { state.gym.kg[e.id] = inp.value; save(); };
+    const box = li.querySelector('.sets');
+    for(let i=0;i<e.sets;i++){ const b = document.createElement('button'); b.className = 'setb' + (st[i] ? ' on' : ''); b.textContent = i+1;
+      b.setAttribute('aria-label', `Serie ${i+1} de ${e.n}`); b.setAttribute('aria-pressed', String(!!st[i]));
+      b.onclick = () => { const arr = sets[e.id] = sets[e.id] || []; arr[i] = !arr[i]; save(); renderGym(); if(arr[i]) startRest(e.rest); };
+      box.appendChild(b); }
+    ol.appendChild(li);
+  });
+  $('g-prog').textContent = `${doneEx} de ${S.ex.length}`;
+  const month = new Date().toISOString().slice(0,7);
+  const sessions = Object.entries(state.gym.sets).filter(([k,v]) => k.startsWith(month) && Object.values(v).some(a => (a||[]).some(Boolean))).length;
+  $('g-foot').textContent = `Días de gym este mes: ${sessions}. Cuando completes todas las repeticiones de todas las series, sube un poco el peso la siguiente vez.`;
+}
+function startRest(sec){ restLeft = sec; $('restbar').hidden = false; restLast = performance.now(); cancelAnimationFrame(restRaf); restRaf = requestAnimationFrame(restTick); lockScreen(); }
+function restTick(t){ restLeft -= (t - restLast)/1000; restLast = t; $('rest-time').textContent = fmt(restLeft);
+  if(restLeft <= 0){ beep(988,.35); setTimeout(()=>beep(1318,.3),220); stopRest(); toast('A por la siguiente serie'); return; }
+  restRaf = requestAnimationFrame(restTick); }
+function stopRest(){ cancelAnimationFrame(restRaf); $('restbar').hidden = true; unlockScreen(); }
+$('rest-plus').onclick = () => { restLeft += 15; };
+$('rest-stop').onclick = stopRest;
+
+function showTab(t){
+  const gym = t === 'gym';
+  $('tab-am').setAttribute('aria-selected', String(!gym)); $('tab-gym').setAttribute('aria-selected', String(gym));
+  $('view-am').hidden = gym; $('view-gym').hidden = !gym;
+  if(gym) renderGym();
+  try{ localStorage.setItem(KEY+'-tab', t); }catch(e){}
+}
+$('tab-am').onclick = () => showTab('am');
+$('tab-gym').onclick = () => showTab('gym');
 
 header(); renderAll();
+try{ if(localStorage.getItem(KEY+'-tab') === 'gym') showTab('gym'); }catch(e){}
 if(EMBED && 'serviceWorker' in navigator){ window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(()=>{}); }); }
 </script>
 </body>
