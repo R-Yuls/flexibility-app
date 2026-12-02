@@ -149,7 +149,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 .celebrate h3{font-family:var(--display);font-size:36px;margin:0;color:var(--coral)}
 
 /* Pestañas y gym */
-.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--cell0);border-radius:14px;padding:4px;gap:4px}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;background:var(--cell0);border-radius:14px;padding:4px;gap:4px}
 .tab{border:0;background:transparent;border-radius:11px;padding:10px;font-weight:700;font-size:14px;color:var(--muted)}
 .tab[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
 .week-row{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
@@ -179,6 +179,20 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 .restbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--bg);padding-top:12px;padding-bottom:calc(env(safe-area-inset-bottom, 0px) + 12px);padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
 .restbar b{font-family:var(--display);font-size:30px;font-weight:600;margin-right:auto;font-variant-numeric:lining-nums tabular-nums}
 .restbar button{border:1px solid currentColor;background:transparent;color:inherit;border-radius:99px;padding:8px 12px;font-weight:700;font-size:13px}
+.gtools{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.gdbtn{border:0;background:transparent;padding:0;color:var(--coral);font-weight:600;font-size:13px}
+.gdemo{border-radius:14px;background:var(--bg);overflow:hidden}
+.gdemo svg{display:block;width:100%;height:auto}
+.demo .far{opacity:.38}
+.demo .wt{fill:var(--gold)}
+.demo .cable{fill:none;stroke:var(--gold);stroke-width:1.6;stroke-dasharray:3 3}
+.demo .eq{fill:var(--rose-soft)}
+.demo .eq2{fill:var(--rose);opacity:.55}
+.ghist{font-size:12.5px;color:var(--muted);margin:0}
+.ghist b{color:var(--ink);font-weight:700}
+.gopt{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);margin-left:6px}
+.meal-items{margin:0;padding-left:18px;font-size:14px;display:flex;flex-direction:column;gap:3px}
+.meal-tag{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--rose)}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 </style>
 </head>
@@ -195,6 +209,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
   <nav class="tabs" role="tablist" aria-label="Secciones">
     <button class="tab" role="tab" id="tab-am" aria-selected="true">Mañana</button>
     <button class="tab" role="tab" id="tab-gym" aria-selected="false">Gym</button>
+    <button class="tab" role="tab" id="tab-food" aria-selected="false">Comida</button>
   </nav>
   <div id="view-am" style="display:flex;flex-direction:column;gap:22px">
   <section class="streak" aria-label="Racha">
@@ -226,6 +241,15 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
     </section>
     <ol class="glist" id="glist"></ol>
     <p class="foot" id="g-foot"></p>
+  </div>
+  <div id="view-food" hidden style="display:flex;flex-direction:column;gap:20px">
+    <div class="chips" id="menu-chips" role="tablist" aria-label="Menú"></div>
+    <section style="display:flex;flex-direction:column;gap:6px">
+      <div class="sec-head"><h2 id="m-title">Menú A</h2><span class="progress-text num" id="m-today"></span></div>
+      <p class="g-sub">Unas 1,600 kcal y 105–110 g de proteína al día (aproximado). Alterna A y B como prefieras.</p>
+    </section>
+    <ol class="glist" id="mlist"></ol>
+    <p class="foot">Para que el glúteo crezca necesitas proteína suficiente y no comer demasiado poco. Si en 3–4 semanas tu cintura y tu fuerza no se mueven, ajustamos porciones. Esto es una guía general, no un plan de nutrióloga.</p>
   </div>
 </div>
 
@@ -275,11 +299,11 @@ const chin = []; for(let i=1;i<=10;i++){ chin.push(S(5,`Sostén · ${i} de 10`))
 
 const EX = [
  {id:'gato', n:'Gato-vaca suave', dose:'10 lentas', why:'Despierta la columna antes de todo lo demás.', segs:[S(60,'10 repeticiones lentas')], cues:['Inhala al arquear la espalda y mirar al frente.','Exhala al redondear la espalda.','Sin prisa: es para despertar la columna.']},
- {id:'pelvis', n:'Basculación de pelvis de rodillas', dose:'2 × 15 + círculos', why:'El gesto exacto para mover la cadera con libertad estando arriba.', segs:[S(70,'Serie 1 · 15 basculaciones y círculos'),S(20,'Respira'),S(70,'Serie 2 · 15 basculaciones y círculos')], cues:['De rodillas, sentada un poco por encima de los talones.','Mueve solo la pelvis, adelante y atrás; el pecho se queda quieto.','Termina cada serie con círculos lentos en ambos sentidos.']},
+ {id:'pelvis', n:'Basculación de pelvis de rodillas', dose:'2 × 10 lentas + círculos', why:'El gesto exacto para mover la cadera con libertad estando arriba. Nivel 2: ahora con pausas.', segs:[S(75,'Serie 1 · 10 lentas con pausa de 2 s + círculos'),S(20,'Respira'),S(75,'Serie 2 · 10 lentas con pausa de 2 s + círculos')], cues:['De rodillas, sentada un poco por encima de los talones.','Tempo lento: 2 s hacia delante, pausa 2 s; 2 s hacia atrás, pausa 2 s.','En la pausa aprieta glúteo (delante) y suelta la espalda baja (atrás); el pecho se queda quieto.','Termina cada serie con círculos lentos en ambos sentidos.']},
  {id:'flexor', n:'Flexor de cadera y cuádriceps en media rodilla', dose:'2 × 45 s por lado', why:'Abre la parte delantera de la cadera, la que se bloquea de rodillas.', segs:sides(45,'Estira'), cues:['Rodilla de atrás sobre algo blando.','Mete la pelvis, como guardando la cola, y aprieta el glúteo.','Para sentirlo más en el cuádriceps, apoya el pie de atrás en el sofá.']},
  {id:'isquios', n:'Isquiotibiales boca arriba con banda', dose:'2 × 45 s por lado', why:'Más rango para el split y las figuras de pierna en pole.', segs:sides(45,'Estira'), cues:['Boca arriba, banda o toalla en la planta del pie.','Pierna estirada hacia el techo; la otra apoyada en el suelo.','Estira hasta sentir tensión, nunca dolor, con la espalda pegada.']},
  {id:'cosaca', n:'Sentadilla cosaca sin peso', dose:'8 por lado, lenta', why:'Abre la cara interna del muslo en movimiento.', segs:[S(120,'8 por lado, alternando, lento')], cues:['Pies muy abiertos; baja hacia un lado.','La pierna estirada con los dedos hacia arriba.','Talón apoyado; baja solo hasta donde controles.']},
- {id:'apertura', n:'Mariposa, rana y balanceo atrás', dose:'45 s + 45 s + 10 balanceos', why:'Apertura de cadera para el straddle y la intimidad.', segs:[S(45,'Mariposa'),S(10,'Pasa a cuatro apoyos'),S(45,'Rana'),S(10,'Prepárate'),S(40,'10 balanceos atrás con rodillas abiertas')], cues:['Mariposa: plantas juntas, espalda larga, rodillas que caen solas.','Rana: rodillas muy abiertas y antebrazos en el suelo.','Balanceo: lleva la cadera hacia los talones y vuelve.']},
+ {id:'apertura', n:'Mariposa, rana dinámica y balanceo atrás', dose:'45 s + 60 s balanceos + 10 balanceos', why:'Apertura de cadera para el straddle y la intimidad. La rana ahora es en movimiento: abre igual sin forzar.', segs:[S(45,'Mariposa'),S(10,'Pasa a cuatro apoyos, cojín bajo las rodillas'),S(60,'Rana dinámica · balanceos cortos atrás y adelante'),S(10,'Prepárate'),S(40,'10 balanceos atrás con rodillas abiertas')], cues:['Mariposa: plantas juntas, espalda larga, rodillas que caen solas.','Rana: rodillas sobre un cojín y menos abiertas que antes (solo hasta sentir estiramiento, sin dolor).','En vez de quedarte quieta, lleva la cadera atrás 2–3 s y vuelve; cada balanceo un poco más hondo.','Cuando te salga fácil, abre las rodillas un par de centímetros más.']},
  {id:'n9090', n:'90/90 con transiciones', dose:'8 lentas', why:'Rotación de cadera hacia dentro y hacia fuera, la de las ondas.', segs:[S(90,'8 transiciones lentas')], cues:['Sentada, con ambas rodillas dobladas a 90°.','Gira las rodillas de un lado al otro, sin manos si puedes.','Pecho alto; apoya las manos atrás si lo necesitas.']},
  {id:'cachorro', n:'Postura del cachorro', dose:'2 × 30 s', why:'Brazos por encima de la cabeza y espalda alta abierta, clave para colgarte.', segs:[S(30,'Serie 1'),S(10,'Descansa'),S(30,'Serie 2')], cues:['Desde cuatro apoyos, camina las manos al frente.','Caderas sobre las rodillas, pecho hacia el suelo.','Respira hacia la espalda alta.']},
  {id:'angeles', n:'Ángeles en la pared', dose:'2 × 8 lentos', why:'Hombros que suben con control, sin encogerse.', segs:[S(35,'Serie 1 · 8 lentos'),S(15,'Descansa'),S(35,'Serie 2 · 8 lentos')], cues:['Espalda baja pegada a la pared.','Hombros lejos de las orejas.','Sube solo hasta donde mantengas el contacto.']},
@@ -543,37 +567,125 @@ document.addEventListener('visibilitychange', () => { if(document.visibilityStat
 /* ---------- Gym ---------- */
 const WEEK = [
   {d:'L', t:'Pilates'}, {d:'M', t:'Glúteo A', g:'A'}, {d:'X', t:'Pilates'}, {d:'J', t:'Pole'},
-  {d:'V', t:'Libre'}, {d:'S', t:'Glúteo B', g:'B'}, {d:'D', t:'Espalda', g:'E'}
+  {d:'V', t:'Libre'}, {d:'S', t:'Glúteo B', g:'B'}, {d:'D', t:'Espalda', g:'C'}
 ];
-const G = (id,n,sets,reps,rest,cue,q) => ({id,n,sets,reps,rest,cue,q});
+const G = (id,n,sets,reps,rest,cue,q,anim,extra) => Object.assign({id,n,sets,reps,rest,cue,q,anim}, extra||{});
+const PLK = G('plk','Plancha de antebrazos',3,'30–40 s',45,'Glúteo apretado y costillas abajo: una línea de la cabeza a los talones.','forearm plank form','plancha',{opt:true, unit:'s'});
 const SESS = {
-  A:{name:'Glúteo A', day:'Martes', sub:'Pesado y en rango completo. Unos 55 min.', ex:[
-    G('ht','Hip thrust con barra',4,'8–12',120,'Pausa de 1 s arriba, mentón metido y costillas abajo.','barbell hip thrust form'),
-    G('sq','Sentadilla profunda (goblet o barra)',3,'8–10',120,'Baja todo lo que puedas con la espalda neutra: más profundidad, más glúteo.','deep goblet squat form'),
-    G('rdl','Peso muerto rumano',3,'10',120,'Cadera hacia atrás, rodillas suaves, barra pegada a las piernas.','romanian deadlift form women'),
-    G('abd','Abducción de cadera en máquina',3,'15–20',60,'Inclínate un poco al frente y controla la vuelta.','hip abduction machine glute medius'),
-    G('row1','Remo con mancuerna a una mano',2,'10–12 por lado',60,'Extra para entrenar la espalda dos veces por semana.','one arm dumbbell row form'),
+  A:{name:'Glúteo A', day:'Martes', sub:'4 × 15 · descanso 60–90 s · las últimas 2–3 repeticiones deben costar. Unos 55 min.', ex:[
+    G('ht','Hip thrust con barra',4,'15',90,'Pausa de 1 s arriba, mentón metido y costillas abajo; empuja con los talones.','barbell hip thrust form','hipthrust'),
+    G('bss','Sentadilla búlgara',4,'15 por lado',90,'Torso un poco inclinado al frente para cargar más el glúteo; baja controlado.','bulgarian split squat glute focus','bulgara'),
+    G('rdl','Peso muerto rumano con mancuernas',4,'15',90,'Cadera hacia atrás, rodillas suaves, mancuernas pegadas a las piernas, espalda neutra.','dumbbell romanian deadlift form','rdl'),
+    G('abd','Abducción de cadera en máquina',4,'15',60,'Inclínate un poco al frente y controla la vuelta, sin rebotar.','hip abduction machine glute medius','abduccion'),
+    G('fp','Face pull en polea',4,'15',60,'Polea a la altura de la cara; codos altos y hombros atrás y abajo.','face pull proper form','facepull'),
+    PLK,
   ]},
-  B:{name:'Glúteo B', day:'Sábado', sub:'Una pierna a la vez y glúteo medio. Unos 50 min.', ex:[
-    G('bss','Sentadilla búlgara',3,'8–10 por lado',90,'Torso un poco inclinado al frente para cargar más el glúteo.','bulgarian split squat glute focus'),
-    G('ht1','Hip thrust a una pierna',3,'10–12 por lado',60,'Empuja con el talón; la cadera no se cae hacia un lado.','single leg hip thrust form'),
-    G('hyp','Hiperextensión a 45° con foco en glúteo',3,'12–15',60,'Espalda ligeramente redonda; sube empujando con la cadera.','glute focused 45 degree back extension'),
-    G('abd2','Abducción de cadera (máquina o banda)',3,'20',45,'Movimiento controlado, sin rebotar.','banded hip abduction glute medius'),
-    G('fp1','Face pull',2,'15',60,'Hombros atrás y abajo, codos altos.','face pull proper form'),
+  B:{name:'Glúteo B', day:'Sábado', sub:'4 × 15 · descanso 60–90 s · las últimas 2–3 repeticiones deben costar. Unos 55 min.', ex:[
+    G('sumo','Sentadilla sumo con mancuerna (goblet)',4,'15',90,'Pies abiertos y puntas afuera; rodillas siguen a los pies; baja profundo.','sumo goblet squat form','sumo'),
+    G('ht1','Hip thrust a una pierna o en máquina',4,'15 por lado',90,'Empuja con el talón; la cadera no se cae hacia un lado.','single leg hip thrust form','hipthrust1'),
+    G('kick','Patada de glúteo en polea',4,'15 por lado',60,'Tobillera en la polea baja; lleva la pierna atrás sin arquear la espalda.','cable glute kickback form','kickback'),
+    G('step','Step-up al cajón',4,'15 por lado',90,'Sube empujando con el talón de la pierna de arriba, sin impulsarte con la de abajo.','step up glute focus form','stepup'),
+    G('crow','Remo sentado en polea',4,'15',60,'Pecho alto; junta los omóplatos al final y vuelve despacio.','seated cable row form','remopolea'),
+    PLK,
   ]},
-  E:{name:'Espalda y postura', day:'Domingo', sub:'Espalda marcada y hombros atrás. Unos 50 min.', ex:[
-    G('lat','Jalón al pecho',4,'8–12',90,'Lleva los codos hacia los bolsillos; no encojas los hombros.','lat pulldown proper form'),
-    G('crow','Remo sentado en polea',3,'10–12',90,'Pecho alto; junta los omóplatos al final.','seated cable row form'),
-    G('row2','Remo con mancuerna a una mano',3,'10 por lado',60,'Tira hacia la cadera, no hacia el hombro.','one arm dumbbell row form'),
-    G('tpr','“T” boca abajo en banco inclinado',3,'12–15',60,'Mancuernas ligeras, pulgares arriba, sin encoger hombros.','prone incline dumbbell reverse fly thumbs up'),
-    G('fp2','Face pull',3,'15',60,'Hombros atrás y abajo, codos altos.','face pull proper form'),
+  C:{name:'Espalda y postura', day:'Domingo', sub:'4 × 15 · descanso 60–90 s · las últimas 2–3 repeticiones deben costar. Unos 50 min.', ex:[
+    G('lat','Jalón al pecho',4,'15',90,'Lleva los codos hacia los bolsillos; no encojas los hombros.','lat pulldown proper form','jalon'),
+    G('row','Remo con mancuerna a una mano',4,'15 por lado',60,'Tira hacia la cadera, no hacia el hombro; espalda plana.','one arm dumbbell row form','remomancuerna'),
+    G('crow','Remo sentado en polea',4,'15',60,'Pecho alto; junta los omóplatos al final y vuelve despacio.','seated cable row form','remopolea'),
+    G('fp','Face pull en polea',4,'15',60,'Polea a la altura de la cara; codos altos y hombros atrás y abajo.','face pull proper form','facepull'),
+    G('db','Dead bug',4,'12 por lado',45,'Espalda baja pegada al suelo; estira brazo y pierna contrarios despacio.','dead bug exercise form','deadbug',{unit:'s'}),
   ]},
 };
+
+/* ---------- Dibujos animados del gym ---------- */
+const DEMOS = {
+  hipthrust:{eq:[[14,112,58,46]], j:{h:[56,103], s:[70,112], p:[100,146,112,112], k:[142,116,146,110], a:[150,158], k2:[137,118,141,112], a2:[145,158], e:[82,128,90,100], w:[100,138,112,104]},
+    ch:['~p-k2-a2','s-p','p-k-a','.s-e-w'], wt:[{j:'w',r:13,dy:-4}]},
+  hipthrust1:{eq:[[14,112,58,46]], j:{h:[56,103], s:[70,112], p:[100,146,112,112], k:[142,116,146,110], a:[150,158], k2:[112,112,128,80], a2:[136,118,150,90], e:[82,128,90,100], w:[100,138,112,104]},
+    ch:['~p-k2-a2','s-p','p-k-a','.s-e-w']},
+  bulgara:{eq:[[20,118,50,40]], j:{h:[130,20,139,50], s:[126,36,132,66], p:[118,84,110,112], k:[136,121,148,120], a:[150,158], k2:[102,122,96,148], a2:[60,114], e:[128,60,134,90], w:[126,84,132,114]},
+    ch:['~p-k2-a2','s-p','p-k-a','.s-e-w'], wt:[{j:'w',r:7}]},
+  rdl:{j:{h:[124,27,157,57], s:[122,44,142,66], p:[120,94,98,92], k:[126,126,122,124], a:[130,158], k2:[121,126,117,124], a2:[125,158], e:[124,70,141,92], w:[124,96,139,116]},
+    ch:['~p-k2-a2','s-p','p-k-a','.s-e-w'], wt:[{j:'w',r:8}]},
+  abduccion:{eq:[[88,40,64,66],[76,106,88,10]], j:{h:[120,32], s:[120,52], sl:[104,54], sr:[136,54], pm:[120,104], hl:[110,108], hr:[130,108], kl:[98,120,74,118], kr:[142,120,166,118], al:[100,156,86,156], ar:[140,156,154,156], el:[100,80], wl:[100,104], er:[140,80], wr:[140,104]},
+    ch:['s-pm','sl-sr','hl-hr','hl-kl-al','hr-kr-ar','.sl-el-wl','.sr-er-wr'], wt:[{j:'kl',r:6,dx:-9,c:'eq2'},{j:'kr',r:6,dx:9,c:'eq2'}]},
+  facepull:{eq:[[212,0,8,158]], j:{h:[112,27], s:[110,44], p:[108,96], k:[110,127], a:[112,158], k2:[104,127], a2:[100,158], e:[136,48,92,40], w:[162,44,118,28], e2:[132,50,88,42], w2:[158,46,114,30]},
+    ch:['~p-k2-a2','~.s-e2-w2','s-p','p-k-a','.s-e-w'], cb:[{f:[212,40],j:'w'}]},
+  sumo:{j:{h:[120,30,120,64], s:[120,46,120,80], sl:[106,50,106,84], sr:[134,50,134,84], pm:[120,96,120,128], hl:[110,98,108,128], hr:[130,98,132,128], kl:[94,128,82,126], kr:[146,128,158,126], al:[84,158], ar:[156,158], el:[102,72,102,106], er:[138,72,138,106], wl:[114,62,114,96], wr:[126,62,126,96]},
+    ch:['s-pm','sl-sr','hl-hr','hl-kl-al','hr-kr-ar','.sl-el-wl','.sr-er-wr'], wt:[{j:'wl',r:10,dx:6,dy:-6}]},
+  kickback:{eq:[[196,0,8,158]], j:{h:[166,54], s:[152,64], p:[112,94], k:[114,132,78,112], a:[120,156,48,106], k2:[118,126], a2:[122,158], e:[172,74], w:[196,72]},
+    ch:['~p-k2-a2','s-p','p-k-a','.s-e-w'], cb:[{f:[200,154],j:'a'}]},
+  stepup:{eq:[[108,128,76,30]], j:{h:[103,20,141,-14], s:[102,36,140,2], p:[98,86,138,52], k:[132,96,139,90], a:[140,128], k2:[95,122,126,84], a2:[92,158,118,112], e:[103,62,140,28], w:[103,88,140,54]},
+    ch:['~p-k2-a2','s-p','p-k-a','.s-e-w'], wt:[{j:'w',r:7}]},
+  remopolea:{eq:[[56,124,74,8],[176,104,6,44],[212,40,8,118]], j:{p:[92,120], k:[140,100], a:[174,126], k2:[136,102], a2:[172,128], s:[108,70,96,70], h:[118,56,100,54], e:[134,86,72,94], w:[162,100,100,100]},
+    ch:['~p-k2-a2','s-p','p-k-a','.s-e-w'], cb:[{f:[212,100],j:'w'}]},
+  jalon:{eq:[[78,114,50,8],[100,-24,90,6]], j:{p:[100,112], k:[140,110], a:[142,154], k2:[136,112], a2:[138,156], s:[92,62], h:[92,45], e:[100,34,86,92], w:[110,8,108,72]},
+    ch:['~p-k2-a2','s-p','p-k-a','.s-e-w'], cb:[{f:[112,-18],j:'w'}], wt:[{j:'w',r:4}]},
+  remomancuerna:{eq:[[88,110,112,10]], j:{p:[110,82], s:[166,78], h:[182,72], e2:[170,94], w2:[174,110], k2:[114,108], a2:[90,106], k:[100,120], a:[94,158], e:[164,104,140,64], w:[162,130,148,94]},
+    ch:['~p-k2-a2','~.s-e2-w2','s-p','p-k-a','.s-e-w'], wt:[{j:'w',r:8}]},
+  deadbug:{dur:4, j:{p:[100,150], s:[150,150], h:[166,146], e:[150,126,176,146], w:[150,102,200,144], e2:[146,126], w2:[146,102], k:[100,120], a:[126,120], k2:[96,120,66,138], a2:[122,120,34,146]},
+    ch:['~.s-e2-w2','~p-k2-a2','s-p','p-k-a','.s-e-w'], far:.55},
+  plancha:{j:{p:[100,130,100,127], s:[150,124], h:[168,120], e:[150,152], w:[178,152], k:[64,141], a:[30,152]},
+    ch:['s-p','p-k-a','.s-e-w']},
+};
+function demoSVG(key, label){
+  const d = DEMOS[key]; if(!d) return '';
+  const dur = (d.dur || 3.2) + 's';
+  const P = (n,ph) => { const v = d.j[n]; return (ph === 0 || v.length === 2) ? [v[0],v[1]] : [v[2],v[3]]; };
+  const an = (attr,a,b) => a === b ? '' : `<animate attributeName="${attr}" dur="${dur}" repeatCount="indefinite" values="${a};${a};${b};${b};${a}" keyTimes="0;.12;.48;.6;1" calcMode="spline" keySplines="0 0 1 1;.45 0 .55 1;0 0 1 1;.45 0 .55 1"/>`;
+  const dp = (names,ph) => 'M' + names.map(n => P(n,ph).join(',')).join(' L');
+  let o = `<svg class="demo" viewBox="0 -24 240 186" role="img" aria-label="Dibujo animado: ${label}"><rect x="10" y="158" width="220" height="5" rx="2.5" class="mat"/>`;
+  (d.eq || []).forEach(r => { o += `<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" rx="4" class="eq"/>`; });
+  const chain = c => { let far = false, thin = false; if(c[0] === '~'){ far = true; c = c.slice(1); } if(c[0] === '.'){ thin = true; c = c.slice(1); }
+    const n = c.split('-'); const a = dp(n,0), b = dp(n,1);
+    return `<path class="body${thin ? ' thin' : ''}${far ? ' far' : ''}"${far && d.far ? ` style="opacity:${d.far}"` : ''} d="${a}">${an('d',a,b)}</path>`; };
+  d.ch.filter(c => c[0] === '~').forEach(c => o += chain(c));
+  (d.cb || []).forEach(c => { const a = `M${c.f.join(',')} L${P(c.j,0).join(',')}`, b = `M${c.f.join(',')} L${P(c.j,1).join(',')}`; o += `<path class="cable" d="${a}">${an('d',a,b)}</path>`; });
+  d.ch.filter(c => c[0] !== '~').forEach(c => o += chain(c));
+  if(d.j.h){ const a = P('h',0), b = P('h',1); o += `<circle class="head" r="10" cx="${a[0]}" cy="${a[1]}">${an('cx',a[0],b[0])}${an('cy',a[1],b[1])}</circle>`; }
+  (d.wt || []).forEach(w => { const a = P(w.j,0), b = P(w.j,1), dx = w.dx || 0, dy = w.dy || 0;
+    o += `<circle class="${w.c || 'wt'}" r="${w.r}" cx="${a[0]+dx}" cy="${a[1]+dy}">${an('cx',a[0]+dx,b[0]+dx)}${an('cy',a[1]+dy,b[1]+dy)}</circle>`; });
+  return o + '</svg>';
+}
+
+/* ---------- Menús ---------- */
+const MENUS = {
+  A:[
+    {t:'Desayuno', n:'Avena overnight con proteína', it:['40 g de avena','200 ml de leche light','1 scoop de proteína','1 taza de fresas']},
+    {t:'Almuerzo', n:'Huevo a la mexicana', it:['2 huevos + 3 claras con jitomate, cebolla y chile','1 tortilla de maíz','½ taza de frijoles']},
+    {t:'Comida', n:'Pollo con arroz y verduras', it:['130 g de pechuga de pollo','½ taza de arroz cocido','Verduras al gusto (mínimo 1 taza)']},
+    {t:'Colación', n:'Yogur griego con almendras', it:['1 yogur griego natural sin azúcar','10 almendras']},
+  ],
+  B:[
+    {t:'Desayuno', n:'Avena caliente con manzana y canela', it:['40 g de avena cocida en 200 ml de leche light','1 scoop de proteína','½ manzana picada','Canela al gusto']},
+    {t:'Almuerzo', n:'Omelette con jitomate y espinaca', it:['2 huevos + 3 claras','Jitomate y espinaca','40 g de queso panela','1 tortilla de maíz']},
+    {t:'Comida', n:'Res magra con calabacitas', it:['120 g de carne de res magra','Calabacitas salteadas','½ taza de arroz cocido','Ensalada verde']},
+    {t:'Colación', n:'Fruta con yogur griego', it:['1 porción de fruta','1 yogur griego natural sin azúcar']},
+  ],
+};
+let mSel = null;
+function todayMenu(){ const d = new Date(); const doy = Math.floor((d - new Date(d.getFullYear(),0,0)) / 864e5); return doy % 2 ? 'A' : 'B'; }
+function renderFood(){
+  const tm = todayMenu(); if(!mSel) mSel = tm;
+  const chips = $('menu-chips'); chips.innerHTML = '';
+  ['A','B'].forEach(k => { const b = document.createElement('button'); b.className = 'chip'; b.setAttribute('role','tab'); b.setAttribute('aria-selected', String(k === mSel));
+    b.textContent = `Menú ${k}` + (k === tm ? ' · hoy' : ''); b.onclick = () => { mSel = k; renderFood(); }; chips.appendChild(b); });
+  $('m-title').textContent = `Menú ${mSel}`; $('m-today').textContent = mSel === tm ? 'Toca hoy' : '';
+  const ol = $('mlist'); ol.innerHTML = '';
+  MENUS[mSel].forEach(m => { const li = document.createElement('li'); li.className = 'gcard';
+    li.innerHTML = '<div><div class="meal-tag"></div><div class="gname"></div></div><ul class="meal-items"></ul>';
+    li.querySelector('.meal-tag').textContent = m.t; li.querySelector('.gname').textContent = m.n;
+    const ul = li.querySelector('ul'); m.it.forEach(x => { const i = document.createElement('li'); i.textContent = x; ul.appendChild(i); });
+    ol.appendChild(li); });
+}
 if(!state.gym) state.gym = {kg:{}, sets:{}};
+if(!state.gym.hist) state.gym.hist = {};
+[['fp1','fp'],['fp2','fp'],['row2','row'],['row1','row']].forEach(([o,n]) => { if(state.gym.kg[o] && !state.gym.kg[n]) state.gym.kg[n] = state.gym.kg[o]; });
+const openDemo = new Set();
 let gSel = null, restLeft = 0, restRaf = 0, restLast = 0;
 
 function defaultSession(){
-  const map = {2:'A', 6:'B', 0:'E'}; const d = new Date().getDay();
+  const map = {2:'A', 6:'B', 0:'C'}; const d = new Date().getDay();
   if(map[d]) return map[d];
   for(let i=1;i<7;i++){ const n=(d+i)%7; if(map[n]) return map[n]; }
   return 'A';
@@ -594,16 +706,30 @@ function renderGym(){
   const sets = gymSets(); let doneEx = 0;
   const ol = $('glist'); ol.innerHTML = '';
   S.ex.forEach(e => {
-    const st = sets[e.id] || []; const n = st.filter(Boolean).length; if(n >= e.sets) doneEx++;
+    const st = sets[e.id] || []; const n = st.filter(Boolean).length; if(n >= e.sets && !e.opt) doneEx++;
     const li = document.createElement('li'); li.className = 'gcard' + (n >= e.sets ? ' done' : '');
-    li.innerHTML = `<div class="gtop"><div><div class="gname"></div><div class="gmeta num"></div></div><a class="glink" target="_blank" rel="noopener">Técnica ↗</a></div>
-      <p class="gcue"></p><div class="grow"><label class="kg">Peso <input type="number" inputmode="decimal" min="0" step="0.5" aria-label="Peso en kilos"> kg</label><div class="sets"></div></div>`;
+    li.innerHTML = `<div class="gtop"><div><div class="gname"></div><div class="gmeta num"></div></div></div>
+      <div class="gtools"><button class="gdbtn" type="button"></button><a class="glink" target="_blank" rel="noopener">Video ↗</a></div>
+      <div class="gdemo" hidden></div>
+      <p class="gcue"></p><div class="grow"><label class="kg">Peso <input type="number" inputmode="decimal" min="0" step="0.5" aria-label="Peso en kilos"> kg</label><div class="sets"></div></div><p class="ghist"></p>`;
     li.querySelector('.gname').textContent = e.n;
+    if(e.opt){ const t = document.createElement('span'); t.className = 'gopt'; t.textContent = 'Opcional'; li.querySelector('.gname').appendChild(t); }
+    const db = li.querySelector('.gdbtn'), dm = li.querySelector('.gdemo');
+    const setDemo = open => { dm.hidden = !open; db.textContent = open ? 'Ocultar dibujo' : 'Ver cómo se hace'; db.setAttribute('aria-expanded', String(open)); if(open && !dm.firstChild) dm.innerHTML = demoSVG(e.anim, e.n); };
+    setDemo(openDemo.has(e.id));
+    db.onclick = () => { openDemo.has(e.id) ? openDemo.delete(e.id) : openDemo.add(e.id); setDemo(openDemo.has(e.id)); };
+    const hEl = li.querySelector('.ghist');
+    const showHist = () => { const h = (state.gym.hist[e.id] || []).slice(-5).reverse();
+      if(!h.length){ hEl.textContent = e.unit === 's' ? '' : 'Anota el peso que usaste y aquí verás tu progreso.'; return; }
+      hEl.innerHTML = 'Progreso: ' + h.map((x,k) => `${k===0?'<b>':''}${x.d.slice(8,10)}/${x.d.slice(5,7)} · ${String(x.kg).replace('.',',')} kg${k===0?'</b>':''}`).join('  ←  '); };
+    showHist();
     li.querySelector('.gmeta').textContent = `${e.sets} × ${e.reps} · descanso ${e.rest >= 60 ? (e.rest/60).toString().replace('.',',') + ' min' : e.rest + ' s'}`;
     li.querySelector('.gcue').textContent = e.cue;
     li.querySelector('.glink').href = `https://www.youtube.com/results?search_query=${encodeURIComponent(e.q)}`;
     const inp = li.querySelector('input'); inp.id = `kg-${e.id}`; inp.value = state.gym.kg[e.id] ?? '';
-    inp.onchange = () => { state.gym.kg[e.id] = inp.value; save(); };
+    if(e.unit === 's') li.querySelector('.kg').style.display = 'none';
+    inp.onchange = () => { state.gym.kg[e.id] = inp.value; const h = state.gym.hist[e.id] = state.gym.hist[e.id] || []; const k = today(); const v = parseFloat(String(inp.value).replace(',','.'));
+      const last = h[h.length-1]; if(last && last.d === k) h.pop(); if(!isNaN(v) && v > 0) h.push({d:k, kg:v}); save(); showHist(); };
     const box = li.querySelector('.sets');
     for(let i=0;i<e.sets;i++){ const b = document.createElement('button'); b.className = 'setb' + (st[i] ? ' on' : ''); b.textContent = i+1;
       b.setAttribute('aria-label', `Serie ${i+1} de ${e.n}`); b.setAttribute('aria-pressed', String(!!st[i]));
@@ -611,10 +737,10 @@ function renderGym(){
       box.appendChild(b); }
     ol.appendChild(li);
   });
-  $('g-prog').textContent = `${doneEx} de ${S.ex.length}`;
+  $('g-prog').textContent = `${doneEx} de ${S.ex.filter(x => !x.opt).length}`;
   const month = new Date().toISOString().slice(0,7);
   const sessions = Object.entries(state.gym.sets).filter(([k,v]) => k.startsWith(month) && Object.values(v).some(a => (a||[]).some(Boolean))).length;
-  $('g-foot').textContent = `Días de gym este mes: ${sessions}. Cuando completes todas las repeticiones de todas las series, sube un poco el peso la siguiente vez.`;
+  $('g-foot').textContent = `Días de gym este mes: ${sessions}. Las últimas 2–3 repeticiones de cada serie deben costar. Cuando hagas las 4 × 15 con buena técnica y aún te sobren repeticiones, sube 1–2 kg la siguiente vez.`;
 }
 function startRest(sec){ restLeft = sec; $('restbar').hidden = false; restLast = performance.now(); cancelAnimationFrame(restRaf); restRaf = requestAnimationFrame(restTick); lockScreen(); }
 function restTick(t){ restLeft -= (t - restLast)/1000; restLast = t; $('rest-time').textContent = fmt(restLeft);
@@ -625,17 +751,18 @@ $('rest-plus').onclick = () => { restLeft += 15; };
 $('rest-stop').onclick = stopRest;
 
 function showTab(t){
-  const gym = t === 'gym';
-  $('tab-am').setAttribute('aria-selected', String(!gym)); $('tab-gym').setAttribute('aria-selected', String(gym));
-  $('view-am').hidden = gym; $('view-gym').hidden = !gym;
-  if(gym) renderGym();
+  const gym = t === 'gym', food = t === 'food';
+  $('tab-am').setAttribute('aria-selected', String(!gym && !food)); $('tab-gym').setAttribute('aria-selected', String(gym)); $('tab-food').setAttribute('aria-selected', String(food));
+  $('view-am').hidden = gym || food; $('view-gym').hidden = !gym; $('view-food').hidden = !food;
+  if(gym) renderGym(); if(food) renderFood();
   try{ localStorage.setItem(KEY+'-tab', t); }catch(e){}
 }
 $('tab-am').onclick = () => showTab('am');
 $('tab-gym').onclick = () => showTab('gym');
+$('tab-food').onclick = () => showTab('food');
 
 header(); renderAll();
-try{ if(localStorage.getItem(KEY+'-tab') === 'gym') showTab('gym'); }catch(e){}
+try{ const t0 = localStorage.getItem(KEY+'-tab'); if(t0 === 'gym' || t0 === 'food') showTab(t0); }catch(e){}
 if(EMBED && 'serviceWorker' in navigator){ window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(()=>{}); }); }
 </script>
 </body>
