@@ -193,6 +193,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 .gopt{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);margin-left:6px}
 .meal-items{margin:0;padding-left:18px;font-size:14px;display:flex;flex-direction:column;gap:3px}
 .meal-tag{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--rose)}
+.igbox iframe{display:block;width:100%;height:620px;border:0;border-radius:14px;background:var(--bg)}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 </style>
 </head>
@@ -227,6 +228,11 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
     <div class="bar"><i id="prog-bar"></i></div>
     <button class="cta" id="start-all"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span id="start-label">Empezar rutina guiada</span></button>
     <ol class="list" id="list"></ol>
+  </section>
+
+  <section class="gcard" aria-label="Video extra de cadera">
+    <div class="gtop"><div><div class="meal-tag">Extra de cadera</div><div class="gname">Video de Instagram</div></div><a class="glink" href="https://www.instagram.com/reel/DgLbYrTRZgZ/" target="_blank" rel="noopener">Abrir en Instagram ↗</a></div>
+    <div class="igbox" id="igbox"><button class="cta" id="ig-load" type="button">Ver aquí</button></div>
   </section>
 
   <p class="foot">Toca un ejercicio para ver el video y usar su temporizador.<br>Tu racha se guarda en este dispositivo.</p>
@@ -763,6 +769,8 @@ $('tab-food').onclick = () => showTab('food');
 
 header(); renderAll();
 try{ const t0 = localStorage.getItem(KEY+'-tab'); if(t0 === 'gym' || t0 === 'food') showTab(t0); }catch(e){}
+if(!EMBED) $('igbox').hidden = true;
+$('ig-load').onclick = () => { const f = document.createElement('iframe'); f.src = 'https://www.instagram.com/reel/DgLbYrTRZgZ/embed/'; f.title = 'Video extra de cadera'; f.loading = 'lazy'; f.allow = 'autoplay; encrypted-media; picture-in-picture'; $('igbox').replaceChildren(f); };
 if(EMBED && 'serviceWorker' in navigator){ window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(()=>{}); }); }
 </script>
 </body>
